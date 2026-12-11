@@ -1,0 +1,5 @@
+.venv/
+*.duckdb
+*.parquet
+data/
+__pycache__/
