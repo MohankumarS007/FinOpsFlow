@@ -55,3 +55,14 @@ def test_missing_dataset(tmp_path):
     result = validate_dataset(file_path)
 
     assert result["status"] == "missing"
+
+
+def test_negative_cost_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102", "A103"],
+        "cost": [100, -50, 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["negative_cost_rows"] == 1
