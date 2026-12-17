@@ -37,6 +37,6 @@ def csv_to_parquet(input_file, output_file):
 
 if __name__ == "__main__":
     csv_to_parquet(
-        DATA_DIR / "test_azure.csv",
-        DATA_DIR / "test_azure.parquet"
+        DATA_DIR / "azure.csv",
+        DATA_DIR / "azure.parquet"
     )
