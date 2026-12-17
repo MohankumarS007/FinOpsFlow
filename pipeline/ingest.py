@@ -1,37 +1,42 @@
 import pandas as pd
 from pathlib import Path
 
-# Create a small sample dataset
-data = {
-    "ServiceName": [
-        "Virtual Machines",
-        "Blob Storage",
-        "Azure Functions"
-    ],
-    "Quantity": [24, 100, 50],
-    "PreTaxCost": [4.80, 2.30, 1.50],
-    "Currency": ["USD", "USD", "USD"]
-}
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# Convert data into a DataFrame
-df = pd.DataFrame(data)
 
-# Locate the project's data folder
-data_dir = Path(__file__).resolve().parent.parent / "data"
-data_dir.mkdir(exist_ok=True)
+def csv_to_parquet(input_file, output_file):
 
-# Save sample data as CSV
-df.to_csv(data_dir / "test_azure.csv", index=False)
+    # Read CSV file
+    df = pd.read_csv(input_file)
 
-# Read the CSV file
-df = pd.read_csv(data_dir / "test_azure.csv")
+    print("Input rows:", len(df))
 
-# Convert CSV data into Parquet
-df.to_parquet(
-    
-    engine="pyarrow",
-    index=False
-)
+    # Remove completely empty rows
+    df = df.dropna(how="all")
 
-print("CSV to Parquet conversion successful!")
-print(df)
+    # Clean column names
+    df.columns = df.columns.str.strip()
+
+    # Convert to Parquet
+    df.to_parquet(
+        output_file,
+        engine="pyarrow",
+        index=False
+    )
+
+    # Read generated Parquet file
+    result = pd.read_parquet(output_file)
+
+    # Validate row count
+    assert len(df) == len(result), "Row count mismatch!"
+
+    print("Output rows:", len(result))
+    print("Conversion successful!")
+    print("Row count validation passed!")
+
+
+if __name__ == "__main__":
+    csv_to_parquet(
+        DATA_DIR / "test_azure.csv",
+        DATA_DIR / "test_azure.parquet"
+    )
