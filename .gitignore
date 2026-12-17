@@ -1,5 +1,16 @@
+# Python environment
 .venv/
-*.duckdb
-*.parquet
-data/
+venv/
 __pycache__/
+*.pyc
+
+# Database files
+*.duckdb
+
+# Generated datasets
+*.parquet
+data/*
+
+# Approved Azure datasets
+!data/azure.csv
+!data/azure.parquet
