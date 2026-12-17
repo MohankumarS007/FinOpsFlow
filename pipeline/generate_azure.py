@@ -1,71 +1,147 @@
+import argparse
 import pandas as pd
 import numpy as np
 from pathlib import Path
 
 # Dataset configuration
-ROWS = 1000
 DAYS = 180
+RESOURCES = 60
 START_DATE = "2026-01-01"
 
-rng = np.random.default_rng(42)
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# Azure services and hypothetical pricing
-services = {
-    "Virtual Machines": ("Compute", "Hours", 0.096),
-    "SQL Database": ("Database", "Hours", 0.171),
-    "Blob Storage": ("Storage", "GB-Month", 0.023),
-    "Azure Functions": ("Compute", "GB-Second", 0.000016),
-    "Virtual Network": ("Networking", "Hours", 0.045),
-    "Azure CDN": ("Networking", "GB", 0.085)
-}
+# Service, category, unit, price, typical daily cost
+SERVICES = [
+    ("Virtual Machines", "Compute", "Hours", 0.096, 400),
+    ("SQL Database", "Database", "Hours", 0.171, 300),
+    ("Blob Storage", "Storage", "GB-Month", 0.023, 60),
+    ("Azure Functions", "Compute", "GB-Second", 0.000016, 40),
+    ("Virtual Network", "Networking", "Hours", 0.045, 25),
+    ("Azure CDN", "Networking", "GB", 0.085, 50)
+]
 
-records = []
+# Resource number and day number for cost spikes
+SPIKES = [(6, 100), (13, 130), (20, 170)]
 
-for i in range(ROWS):
+# Sustained compute cost increase
+LIFT_FROM_DAY = 150
 
-    resource = int(rng.integers(0, 60))
-    service = list(services)[resource % 6]
 
-    category, unit, rate = services[service]
+def generate_azure(rows, seed=42):
 
-    quantity = round(rng.uniform(1, 100), 2)
-    cost = round(quantity * rate, 6)
+    rng = np.random.default_rng(seed)
 
-    billing_date = (
-        pd.Timestamp(START_DATE)
-        + pd.Timedelta(days=int(rng.integers(0, DAYS)))
+    # Ensure consistent daily resource coverage
+    k = max(rows // (DAYS * RESOURCES), 1)
+
+    day, resource, record = [
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(DAYS),
+            np.arange(RESOURCES),
+            np.arange(k),
+            indexing="ij"
+        )
+    ]
+
+    n = len(day)
+    service = resource % 6
+
+    names = np.array([s[0] for s in SERVICES])
+    categories = np.array([s[1] for s in SERVICES])
+    units = np.array([s[2] for s in SERVICES])
+    rates = np.array([s[3] for s in SERVICES])
+    base_costs = np.array([s[4] for s in SERVICES])
+
+    daily_cost = base_costs[service].astype(float)
+
+    # Introduce 40% increase in compute costs
+    compute = np.isin(service, [0, 3])
+
+    daily_cost = np.where(
+        compute & (day >= LIFT_FROM_DAY),
+        daily_cost * 1.4,
+        daily_cost
     )
 
-    records.append({
-        "SubscriptionId": f"sub-{resource % 3 + 1:03d}",
-        "BillingDate": billing_date.strftime("%Y-%m-%d"),
-        "ServiceName": service,
-        "MeterCategory": category,
-        "ResourceId": f"azure-resource-{resource:03d}",
-        "ResourceLocation": [
-            "eastus", "westus", "centralindia"
-        ][resource % 3],
-        "Quantity": quantity,
-        "UnitOfMeasure": unit,
-        "UnitPrice": rate,
-        "PreTaxCost": cost,
+    # Introduce five-times cost spikes
+    for resource_id, spike_day in SPIKES:
+
+        daily_cost = np.where(
+            (resource == resource_id) & (day == spike_day),
+            daily_cost * 5,
+            daily_cost
+        )
+
+    # Generate usage and calculate cost
+    quantity = (
+        daily_cost / k / rates[service]
+        * rng.uniform(0.9, 1.1, n)
+    )
+
+    cost = quantity * rates[service]
+
+    dates = (
+        pd.Timestamp(START_DATE)
+        + pd.to_timedelta(day, unit="D")
+    )
+
+    subscriptions = np.array([
+        "sub-001", "sub-002", "sub-003"
+    ])
+
+    locations = np.array([
+        "eastus", "westus", "centralindia"
+    ])
+
+    business_units = np.array([
+        "Platform", "Product", "Data"
+    ])
+
+    resource_ids = np.array([
+        f"azure-resource-{i:03d}"
+        for i in range(RESOURCES)
+    ])
+
+    df = pd.DataFrame({
+        "SubscriptionId": subscriptions[(resource // 6) % 3],
+        "BillingDate": dates.strftime("%Y-%m-%d"),
+        "ServiceName": names[service],
+        "MeterCategory": categories[service],
+        "ResourceId": resource_ids[resource],
+        "ResourceLocation": locations[(resource // 6) % 3],
+        "Quantity": quantity.round(6),
+        "UnitOfMeasure": units[service],
+        "UnitPrice": rates[service],
+        "PreTaxCost": cost.round(6),
         "Currency": "USD",
-        "business_unit": [
-            "Platform", "Product", "Data"
-        ][resource % 3]
+        "business_unit": business_units[(resource // 6) % 3]
     })
 
-# Convert records into a DataFrame
-df = pd.DataFrame(records)
+    DATA_DIR.mkdir(exist_ok=True)
 
-# Locate the data folder
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-DATA_DIR.mkdir(exist_ok=True)
+    df.to_csv(DATA_DIR / "azure.csv", index=False)
 
-# Save the Azure dataset
-df.to_csv(DATA_DIR / "azure.csv", index=False)
+    print("Azure dataset generated successfully!")
+    print("Requested rows:", rows)
+    print("Actual rows:", len(df))
+    print("Total columns:", len(df.columns))
+    print("Total resources:", df["ResourceId"].nunique())
+    print(f"Total cost: ${df['PreTaxCost'].sum():,.2f}")
 
-print("Azure dataset generated successfully!")
-print("Total rows:", len(df))
-print("Total columns:", len(df.columns))
-print(df.head())
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--rows", type=int, default=10800
+    )
+
+    parser.add_argument(
+        "--seed", type=int, default=42
+    )
+
+    args = parser.parse_args()
+
+    generate_azure(args.rows, args.seed)
