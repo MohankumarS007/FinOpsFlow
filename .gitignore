@@ -1,0 +1,11 @@
+# Generated datasets
+data/*.csv
+data/*.parquet
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
