@@ -1,11 +1,10 @@
-# Generated datasets
 data/*.csv
 data/*.parquet
 
-# Python cache
+!data/azure.csv
+!data/azure.parquet
+
 __pycache__/
 *.pyc
-
-# Virtual environments
 .venv/
 venv/
