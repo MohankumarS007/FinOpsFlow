@@ -1,6 +1,5 @@
 
 import pandas as pd
-from pathlib import Path
 
 from scripts.validate_data import validate_dataframe, validate_dataset
 
@@ -66,3 +65,41 @@ def test_negative_cost_detection():
     result = validate_dataframe(df)
 
     assert result["negative_cost_rows"] == 1
+
+
+def test_clean_data_quality_score():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102"],
+        "cost": [100, 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_percentage"] == 0
+    assert result["duplicate_percentage"] == 0
+    assert result["quality_score"] == 100.0
+
+
+def test_missing_data_quality_score():
+    df = pd.DataFrame({
+        "account_id": ["A101", None],
+        "cost": [100, 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_percentage"] == 25.0
+    assert result["quality_score"] == 87.5
+
+
+def test_duplicate_percentage():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A101"],
+        "cost": [100, 100]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["duplicate_rows"] == 1
+    assert result["duplicate_percentage"] == 50.0
+    assert result["quality_score"] == 75.0
