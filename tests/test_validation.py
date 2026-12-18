@@ -4,6 +4,7 @@ import pandas as pd
 from scripts.validate_data import validate_dataframe, validate_dataset
 
 
+# Test 1: Empty DataFrame
 def test_empty_dataframe():
     df = pd.DataFrame()
 
@@ -13,6 +14,7 @@ def test_empty_dataframe():
     assert result["is_empty"] is True
 
 
+# Test 2: Missing values
 def test_missing_values():
     df = pd.DataFrame({
         "account_id": ["A101", None],
@@ -25,6 +27,7 @@ def test_missing_values():
     assert result["missing_values"]["cost"] == 0
 
 
+# Test 3: Duplicate rows
 def test_duplicate_rows():
     df = pd.DataFrame({
         "account_id": ["A101", "A101"],
@@ -36,6 +39,7 @@ def test_duplicate_rows():
     assert result["duplicate_rows"] == 1
 
 
+# Test 4: Total rows and columns
 def test_total_rows_and_columns():
     df = pd.DataFrame({
         "account_id": ["A101", "A102"],
@@ -48,6 +52,7 @@ def test_total_rows_and_columns():
     assert result["total_columns"] == 2
 
 
+# Test 5: Missing dataset
 def test_missing_dataset(tmp_path):
     file_path = tmp_path / "missing.parquet"
 
@@ -56,6 +61,7 @@ def test_missing_dataset(tmp_path):
     assert result["status"] == "missing"
 
 
+# Test 6: Negative cost detection
 def test_negative_cost_detection():
     df = pd.DataFrame({
         "account_id": ["A101", "A102", "A103"],
@@ -67,6 +73,7 @@ def test_negative_cost_detection():
     assert result["negative_cost_rows"] == 1
 
 
+# Test 7: Clean data quality score
 def test_clean_data_quality_score():
     df = pd.DataFrame({
         "account_id": ["A101", "A102"],
@@ -80,6 +87,7 @@ def test_clean_data_quality_score():
     assert result["quality_score"] == 100.0
 
 
+# Test 8: Missing data quality score
 def test_missing_data_quality_score():
     df = pd.DataFrame({
         "account_id": ["A101", None],
@@ -92,6 +100,7 @@ def test_missing_data_quality_score():
     assert result["quality_score"] == 87.5
 
 
+# Test 9: Duplicate percentage
 def test_duplicate_percentage():
     df = pd.DataFrame({
         "account_id": ["A101", "A101"],
@@ -103,3 +112,40 @@ def test_duplicate_percentage():
     assert result["duplicate_rows"] == 1
     assert result["duplicate_percentage"] == 50.0
     assert result["quality_score"] == 75.0
+
+
+# Test 10: Missing required columns
+def test_missing_required_columns():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102"]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_columns"] == ["cost"]
+    assert result["is_schema_valid"] is False
+
+
+# Test 11: Valid required columns
+def test_valid_required_columns():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102"],
+        "cost": [100, 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_columns"] == []
+    assert result["is_schema_valid"] is True
+
+
+# Test 12: All required columns missing
+def test_all_required_columns_missing():
+    df = pd.DataFrame({
+        "region": ["India", "US"]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_columns"] == ["account_id", "cost"]
+    assert result["is_schema_valid"] is False

@@ -6,6 +6,9 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_DIR / "data" / "processed"
 
+# Required billing columns
+REQUIRED_COLUMNS = ["account_id", "cost"]
+
 
 def validate_dataframe(df):
     """Validate billing data and calculate data quality metrics."""
@@ -14,9 +17,19 @@ def validate_dataframe(df):
     total_columns = len(df.columns)
     total_cells = total_rows * total_columns
 
+    # Check required columns
+    missing_columns = [
+        column for column in REQUIRED_COLUMNS
+        if column not in df.columns
+    ]
+
+    is_schema_valid = len(missing_columns) == 0
+
+    # Check missing values
     missing_values = df.isnull().sum().to_dict()
     total_missing = int(df.isnull().sum().sum())
 
+    # Check duplicate rows
     duplicate_rows = int(df.duplicated().sum())
 
     # Identify numeric cost columns
@@ -43,8 +56,7 @@ def validate_dataframe(df):
         if total_rows > 0 else 0
     )
 
-    # Negative costs are reported separately because
-    # they may represent legitimate cloud credits or refunds.
+    # Project-defined data quality score
     quality_score = round(
         100 - ((missing_percentage + duplicate_percentage) / 2),
         2
@@ -54,13 +66,28 @@ def validate_dataframe(df):
         "total_rows": total_rows,
         "total_columns": total_columns,
         "is_empty": df.empty,
+
+        # Schema validation results
+        "required_columns": REQUIRED_COLUMNS,
+        "missing_columns": missing_columns,
+        "is_schema_valid": is_schema_valid,
+
+        # Missing value results
         "missing_values": missing_values,
         "total_missing": total_missing,
         "missing_percentage": round(missing_percentage, 2),
+
+        # Duplicate results
         "duplicate_rows": duplicate_rows,
         "duplicate_percentage": round(duplicate_percentage, 2),
+
+        # Cost validation
         "negative_cost_rows": negative_cost_rows,
+
+        # Quality score
         "quality_score": quality_score,
+
+        # Column information
         "column_types": df.dtypes.astype(str).to_dict()
     }
 
@@ -85,15 +112,29 @@ def validate_dataset(file_path):
         if results["is_empty"]:
             print("WARNING: Dataset is empty.")
 
+        # Display schema validation
+        print("\nSCHEMA VALIDATION")
+        print("-" * 30)
+        print("Required Columns:", results["required_columns"])
+        print("Missing Columns:", results["missing_columns"])
+        print("Schema Valid:", results["is_schema_valid"])
+
+        if not results["is_schema_valid"]:
+            print("WARNING: Required columns are missing.")
+
+        # Display missing values
         print("\nMissing Values:", results["missing_values"])
         print("Total Missing Values:", results["total_missing"])
         print("Missing Percentage:", results["missing_percentage"], "%")
 
-        print("Duplicate Rows:", results["duplicate_rows"])
+        # Display duplicates
+        print("\nDuplicate Rows:", results["duplicate_rows"])
         print("Duplicate Percentage:", results["duplicate_percentage"], "%")
 
+        # Display negative costs
         print("Negative Cost Rows:", results["negative_cost_rows"])
 
+        # Display quality report
         print("\nDATA QUALITY REPORT")
         print("-" * 30)
         print("Quality Score:", results["quality_score"], "/ 100")
