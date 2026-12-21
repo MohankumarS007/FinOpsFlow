@@ -149,3 +149,25 @@ def test_all_required_columns_missing():
 
     assert result["missing_columns"] == ["account_id", "cost"]
     assert result["is_schema_valid"] is False
+    # Test 13: Detect non-numeric billing costs
+def test_invalid_cost_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102", "A103"],
+        "cost": [100, "unknown", 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["invalid_cost_rows"] == 1
+
+
+# Test 14: Valid numeric billing costs
+def test_valid_cost_values():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102"],
+        "cost": [100, 200]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["invalid_cost_rows"] == 0

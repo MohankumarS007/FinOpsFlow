@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-# Automatically identify the project folder
+# Identify the project folder
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_DIR / "data" / "processed"
 
@@ -24,6 +24,16 @@ def validate_dataframe(df):
     ]
 
     is_schema_valid = len(missing_columns) == 0
+
+    # Validate numeric billing costs
+    invalid_cost_rows = 0
+
+    if "cost" in df.columns:
+        numeric_cost = pd.to_numeric(df["cost"], errors="coerce")
+
+        invalid_cost_rows = int(
+            (df["cost"].notna() & numeric_cost.isna()).sum()
+        )
 
     # Check missing values
     missing_values = df.isnull().sum().to_dict()
@@ -83,6 +93,7 @@ def validate_dataframe(df):
 
         # Cost validation
         "negative_cost_rows": negative_cost_rows,
+        "invalid_cost_rows": invalid_cost_rows,
 
         # Quality score
         "quality_score": quality_score,
@@ -93,7 +104,6 @@ def validate_dataframe(df):
 
 
 def validate_dataset(file_path):
-
     print("\n" + "=" * 50)
     print(f"VALIDATING: {file_path.name}")
     print("=" * 50)
@@ -131,8 +141,12 @@ def validate_dataset(file_path):
         print("\nDuplicate Rows:", results["duplicate_rows"])
         print("Duplicate Percentage:", results["duplicate_percentage"], "%")
 
-        # Display negative costs
-        print("Negative Cost Rows:", results["negative_cost_rows"])
+        # Display cost validation
+        print("\nNegative Cost Rows:", results["negative_cost_rows"])
+        print("Invalid Cost Rows:", results["invalid_cost_rows"])
+
+        if results["invalid_cost_rows"] > 0:
+            print("WARNING: Non-numeric billing costs detected.")
 
         # Display quality report
         print("\nDATA QUALITY REPORT")
@@ -161,7 +175,6 @@ def validate_dataset(file_path):
 
 
 if __name__ == "__main__":
-
     print("FINOPSFLOW DATA VALIDATION SYSTEM")
 
     aws_file = DATA_DIR / "aws_billing.parquet"
