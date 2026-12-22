@@ -171,3 +171,13 @@ def test_valid_cost_values():
     result = validate_dataframe(df)
 
     assert result["invalid_cost_rows"] == 0
+def test_negative_cost_in_mixed_column():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102", "A103"],
+        "cost": [100, -50, "unknown"]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["negative_cost_rows"] == 1
+    assert result["invalid_cost_rows"] == 1

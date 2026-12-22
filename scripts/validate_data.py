@@ -42,18 +42,22 @@ def validate_dataframe(df):
     # Check duplicate rows
     duplicate_rows = int(df.duplicated().sum())
 
-    # Identify numeric cost columns
+        # Identify cost columns, including mixed-type columns
     cost_columns = [
         col for col in df.columns
         if "cost" in str(col).lower()
-        and pd.api.types.is_numeric_dtype(df[col])
     ]
 
-    # Detect negative cost records
-    negative_cost_rows = (
-        int((df[cost_columns] < 0).any(axis=1).sum())
-        if cost_columns and total_rows > 0 else 0
-    )
+       # Detect negative cost records, including mixed-type columns
+    if cost_columns and total_rows > 0:
+        numeric_costs = df[cost_columns].apply(
+            pd.to_numeric, errors="coerce"
+        )
+        negative_cost_rows = int(
+            (numeric_costs < 0).any(axis=1).sum()
+        )
+    else:
+        negative_cost_rows = 0
 
     # Calculate data quality percentages
     missing_percentage = (
