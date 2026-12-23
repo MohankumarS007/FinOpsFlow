@@ -1,7 +1,7 @@
 # Synthetic Azure Billing Schema
 
-Owner: Member 2 | Generator: `pipeline/generate_azure.py`
-| Output: `data/azure.csv` and `data/azure.parquet`
+Owner: Member 2 | Generator: `scripts/generate_azure.py`
+| Outputs: `data/raw/azure/azure.csv` and `data/processed/azure/azure.parquet`
 
 All values are synthetic. One row represents a billed Azure resource usage record.
 

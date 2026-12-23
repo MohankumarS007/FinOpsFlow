@@ -13,6 +13,21 @@ baseline cost aggregations, and validates CSV/Parquet/database consistency.
 - SQL
 - Parquet
 
+## Project layout
+
+```text
+data/
+  raw/aws/              AWS source CSV
+  raw/azure/            Azure source CSV
+  processed/aws/       AWS typed Parquet
+  processed/azure/     Azure typed Parquet
+scripts/                Generators, ingestion, and validation
+db/                     DuckDB database and OLAP runners
+sql/                    Database setup and baseline queries
+docs/                   Schemas, ingestion, OLAP, and completion report
+tests/                  Focused ingestion tests
+```
+
 ## Setup
 
 ```powershell
@@ -24,15 +39,16 @@ python -m pip install -r requirements.txt
 ## Generate and ingest data
 
 ```powershell
-python pipeline/generate_azure.py --rows 1000000
-python pipeline/generate_aws.py --rows 1000000 --seed 42 --out data/aws.parquet --csv-out data/aws.csv
-python pipeline/ingest.py --provider both
+python scripts/generate_azure.py --rows 1000000
+python scripts/generate_aws.py --rows 1000000 --seed 42
+python scripts/ingest_aws.py
+python scripts/ingest_azure.py
 ```
 
 To scale the AWS dataset:
 
 ```powershell
-python pipeline/generate_aws.py --rows 1000000 --csv-out data/aws.csv
+python scripts/generate_aws.py --rows 10000000
 ```
 
 ## Build DuckDB views and run analytics
@@ -52,17 +68,25 @@ The database is [db/finopsflow.duckdb](db/finopsflow.duckdb). Views:
 ## Validation
 
 ```powershell
-python pipeline/validate_week1.py
-python pipeline/validate_aws.py
-python pipeline/validate_azure_full.py
+python scripts/validate_data.py
+python scripts/validate_aws.py
+python scripts/validate_azure.py
 ```
 
+Source CSVs are under `data/raw/{aws,azure}/`; typed Parquet outputs are under
+`data/processed/{aws,azure}/`. Generated AWS data and Parquet files are ignored by Git.
 The consolidated validator checks raw/Parquet row counts, numeric fields, missing values,
 timestamp/date validity, DuckDB view counts, and source/database cost totals.
 
+Run the focused ingestion tests with:
+
+```powershell
+python -m unittest discover -s tests
+```
+
 ## Documentation
 
-- [AWS schema](AWS_SCHEMA.md)
+- [AWS schema](docs/AWS_SCHEMA.md)
 - [Azure schema](docs/AZURE_SCHEMA.md)
 - [Data ingestion](docs/data_ingestion.md)
 - [OLAP notes](docs/olap_notes.md)

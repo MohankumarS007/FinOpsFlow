@@ -5,8 +5,8 @@ It reads provider Parquet files directly through SQL views.
 
 ## Views
 
-- `aws_billing` reads `data/aws.parquet`.
-- `azure_billing` reads `data/azure.parquet`.
+- `aws_billing` reads `data/processed/aws/aws.parquet`.
+- `azure_billing` reads `data/processed/azure/azure.parquet`.
 
 Create or refresh the views:
 
@@ -22,7 +22,7 @@ Run:
 python db/run_aggregations.py
 ```
 
-The SQL in `db/baseline_queries.sql` covers provider totals, daily spend, account or
+The SQL in `sql/baseline_queries.sql` covers provider totals, daily spend, account or
 subscription spend, service spend, region or location spend, and business-unit spend.
 
 ## Verification
@@ -30,7 +30,7 @@ subscription spend, service spend, region or location spend, and business-unit s
 After view setup, run:
 
 ```powershell
-python pipeline/validate_week1.py
+python scripts/validate_data.py
 ```
 
 This verifies view counts against Parquet rows and cost totals against source Parquet totals.

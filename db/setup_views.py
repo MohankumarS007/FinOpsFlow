@@ -5,8 +5,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_FILE = PROJECT_ROOT / "db" / "finopsflow.duckdb"
-AWS_FILE = PROJECT_ROOT / "data" / "aws.parquet"
-AZURE_FILE = PROJECT_ROOT / "data" / "azure.parquet"
+AWS_FILE = PROJECT_ROOT / "data" / "processed" / "aws" / "aws.parquet"
+AZURE_FILE = PROJECT_ROOT / "data" / "processed" / "azure" / "azure.parquet"
 
 if not AWS_FILE.exists():
     raise FileNotFoundError(f"AWS file not found: {AWS_FILE}")

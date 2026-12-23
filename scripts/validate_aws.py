@@ -7,10 +7,12 @@ import pyarrow.parquet as pq
 from ingest import AWS_SCHEMA
 
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_ROOT / "data" / "processed" / "aws"
+RAW_DIR = PROJECT_ROOT / "data" / "raw" / "aws"
 
 PARQUET_FILE = DATA_DIR / "aws.parquet"
-CSV_FILE = DATA_DIR / "aws.csv"
+CSV_FILE = RAW_DIR / "aws.csv"
 
 
 def check(condition, message):
@@ -40,16 +42,10 @@ def validate_aws():
         "AWS column names match the schema"
     )
 
-    # CHANGED: a type difference is a warning, because the full file comes from the generator
-    # and the schema in ingest.py was written for the test file.
-    if schema.equals(AWS_SCHEMA, check_metadata=False):
-        print("PASS: AWS column types match the schema")
-    else:
-        print("WARN: some column types differ from AWS_SCHEMA:")
-        for field in AWS_SCHEMA:
-            actual = schema.field(field.name).type
-            if actual != field.type:
-                print(f"      {field.name}: file has {actual}, schema expects {field.type}")
+    check(
+        schema.equals(AWS_SCHEMA, check_metadata=False),
+        "AWS column types match the schema"
+    )
 
     check(
         df.isna().sum().sum() == 0,

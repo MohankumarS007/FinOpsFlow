@@ -5,7 +5,10 @@ import pandas as pd
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
+AWS_RAW_DIR = PROJECT_ROOT / "data" / "raw" / "aws"
+AWS_PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / "aws"
+AZURE_RAW_DIR = PROJECT_ROOT / "data" / "raw" / "azure"
+AZURE_PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / "azure"
 DB_FILE = PROJECT_ROOT / "db" / "finopsflow.duckdb"
 
 
@@ -29,10 +32,10 @@ def validate_parquet_csv(csv_path, parquet_path, numeric_columns):
 
 
 def main():
-    aws_csv = DATA_DIR / "aws.csv"
-    aws_parquet = DATA_DIR / "aws.parquet"
-    azure_csv = DATA_DIR / "azure.csv"
-    azure_parquet = DATA_DIR / "azure.parquet"
+    aws_csv = AWS_RAW_DIR / "aws.csv"
+    aws_parquet = AWS_PROCESSED_DIR / "aws.parquet"
+    azure_csv = AZURE_RAW_DIR / "azure.csv"
+    azure_parquet = AZURE_PROCESSED_DIR / "azure.parquet"
 
     check(aws_csv.exists(), f"AWS source CSV exists ({aws_csv.name})")
     check(aws_parquet.exists(), f"AWS Parquet exists ({aws_parquet.name})")

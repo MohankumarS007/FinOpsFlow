@@ -8,7 +8,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+AWS_CSV = PROJECT_ROOT / "data" / "raw" / "aws" / "aws.csv"
+AWS_PARQUET = PROJECT_ROOT / "data" / "processed" / "aws" / "aws.parquet"
+AZURE_CSV = PROJECT_ROOT / "data" / "raw" / "azure" / "azure.csv"
+AZURE_PARQUET = PROJECT_ROOT / "data" / "processed" / "azure" / "azure.parquet"
 
 
 # =========================
@@ -184,12 +188,17 @@ def csv_to_parquet(input_file, output_file, schema=None):
     print(f"Saved to: {output_file}")
 
 
-# =========================
-# MAIN INGESTION PIPELINE
-# =========================
+def ingest_provider(provider):
+    if provider in ["azure", "both"]:
+        print("\n--- AZURE INGESTION ---")
+        csv_to_parquet(AZURE_CSV, AZURE_PARQUET, schema=AZURE_SCHEMA)
+
+    if provider in ["aws", "both"]:
+        print("\n--- AWS INGESTION ---")
+        csv_to_parquet(AWS_CSV, AWS_PARQUET, schema=AWS_SCHEMA)
+
 
 if __name__ == "__main__":
-
     parser = argparse.ArgumentParser(
         description="FinOpsFlow cloud billing ingestion"
     )
@@ -201,23 +210,5 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
-
-    if args.provider in ["azure", "both"]:
-
-        print("\n--- AZURE INGESTION ---")
-
-        csv_to_parquet(
-            DATA_DIR / "azure.csv",
-            DATA_DIR / "azure.parquet",
-            schema=AZURE_SCHEMA
-        )
-
-    if args.provider in ["aws", "both"]:
-        print("\n--- AWS INGESTION ---")
-        csv_to_parquet(
-            DATA_DIR / "aws.csv",
-            DATA_DIR / "aws.parquet",
-            schema=AWS_SCHEMA
-        )
-
+    ingest_provider(args.provider)
     print("\nIngestion pipeline completed successfully!")

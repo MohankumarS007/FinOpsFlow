@@ -1,6 +1,7 @@
 # Mock AWS Cost & Usage Report (CUR): schema guide
 
-Owner: Member 1 | Generator: `pipeline/generate_aws.py` | Output: `data/aws.parquet`
+Owner: Member 1 | Generator: `scripts/generate_aws.py`
+| Outputs: `data/raw/aws/aws.csv`, `data/processed/aws/aws.parquet`
 
 All data is fake. Account IDs, resource IDs and prices are invented. One row = one hour of usage for one resource (a row may stand for several instances, so `UsageAmount` can be larger than 1 hour).
 
@@ -45,10 +46,10 @@ Savings plans, taxes and credits, fee line items, 300+ other columns, and real h
 
 ## How to scale
 
-    python pipeline/generate_aws.py --rows 10800      # smallest (1 row per resource per day)
-    python pipeline/generate_aws.py --rows 1000000
-    python pipeline/generate_aws.py --rows 10000000
-    python pipeline/generate_aws.py --rows 1000 --days 15   # about 1,000 rows for quick checks
+    python scripts/generate_aws.py --rows 10800      # smallest (1 row per resource per day)
+    python scripts/generate_aws.py --rows 1000000
+    python scripts/generate_aws.py --rows 10000000
+    python scripts/generate_aws.py --rows 1000 --days 15   # about 1,000 rows for quick checks
 
 Measured on the build machine:
 

@@ -4,9 +4,11 @@ Date: 2026-12-23
 
 ## 1. Overall status
 
-Week 1 is implemented and verified locally. AWS and Azure data generation, Parquet ingestion,
-DuckDB views, analytical queries, and consolidated validation are working. Large Azure data
-and a small canonical AWS dataset are available for integration.
+Week 1 technical deliverables are implemented and verified locally. AWS and Azure data
+generation, Parquet ingestion, DuckDB views, analytical queries, and consolidated validation
+are working. Both provider datasets are available at approximately one million rows each.
+This report confirms repository artifacts and test results; it cannot confirm each teammate's
+individual contribution or completion of the team's branch/PR workflow.
 
 ## 2. Member-wise completion
 
@@ -14,11 +16,10 @@ and a small canonical AWS dataset are available for integration.
 
 Status: Complete.
 
-- Synthetic AWS CUR generator available at `generate_aws.py` and the compatibility entry point
-  `pipeline/generate_aws.py`.
+- Synthetic AWS CUR generator is implemented in `scripts/generate_aws.py`.
 - AWS source CSV, Parquet output, 18-column source-specific schema, seeded data, scaling,
   cost spikes, and compute-cost lift are implemented.
-- AWS schema documentation is maintained in `AWS_SCHEMA.md`.
+- AWS schema documentation is maintained in `docs/AWS_SCHEMA.md`.
 
 ### Member 2 - Azure and ingestion
 
@@ -27,7 +28,8 @@ Status: Complete.
 - Azure CSV generator and Azure-specific schema are implemented.
 - Pandas/PyArrow ingestion handles CSV validation, date conversion, numeric conversion,
   exact schema enforcement, and Parquet readability checks.
-- AWS and Azure CSV-to-Parquet conversion is available through `pipeline/ingest.py`.
+- AWS and Azure CSV-to-Parquet conversion is available through `scripts/ingest_aws.py` and
+  `scripts/ingest_azure.py`, backed by `scripts/ingest.py`.
 
 ### Member 3 - DuckDB OLAP
 
@@ -35,39 +37,44 @@ Status: Complete.
 
 - DuckDB database is `db/finopsflow.duckdb`.
 - Views `aws_billing` and `azure_billing` reference the current Parquet files.
-- Baseline SQL in `db/baseline_queries.sql` covers the requested provider dimensions.
+- Baseline SQL in `sql/baseline_queries.sql` covers the requested provider dimensions.
 - Analytical scripts execute successfully.
 
 ### Member 4 - validation and integration
 
 Status: Complete.
 
-- Consolidated validator is `pipeline/validate_week1.py`.
+- Consolidated validator is `scripts/validate_data.py`.
 - Provider validators cover AWS and Azure schemas and data quality.
 - Repository setup instructions and `.gitignore` are present.
 - Obsolete standalone diagnostic scripts and the unused ClickHouse compose file were removed.
 
 ## 3. Implemented files
 
-- `pipeline/generate_aws.py`
-- `generate_aws.py`
-- `pipeline/generate_azure.py`
-- `pipeline/ingest.py`
-- `pipeline/validate_week1.py`
-- `pipeline/validate_aws.py`
-- `pipeline/validate_azure_full.py`
+- `scripts/generate_aws.py`
+- `scripts/generate_azure.py`
+- `scripts/ingest.py`
+- `scripts/ingest_aws.py`
+- `scripts/ingest_azure.py`
+- `scripts/validate_data.py`
+- `scripts/validate_aws.py`
+- `scripts/validate_azure.py`
 - `db/setup_views.py`
-- `db/baseline_queries.sql`
+- `sql/setup_duckdb.sql`
+- `sql/baseline_queries.sql`
 - `db/run_aggregations.py`
-- `AWS_SCHEMA.md`
+- `db/benchmark_monthly.py`
+- `db/explain_demo.py`
+- `docs/AWS_SCHEMA.md`
 - `docs/AZURE_SCHEMA.md`
 - `docs/WEEK1_COMPLETION_REPORT.md`
+- `tests/test_validation.py`
 
 ## 4. Dataset statistics
 
 | Dataset | CSV rows | Parquet rows | CSV size | Parquet size |
 |---|---:|---:|---:|---:|
-| AWS canonical | 993,600 | 993,600 | 227.69 MB | 25.81 MB |
+| AWS canonical | 993,600 | 993,600 | 227.69 MB | 24.33 MB |
 | Azure | 993,600 | 993,600 | 113.84 MB | 13.75 MB |
 
 The AWS generator was requested to make 1,000,000 rows but rounds down to complete
@@ -153,8 +160,8 @@ Azure by service:
 Actual warm monthly aggregation measurements on the build machine, after one warm-up run
 and over five measured repetitions:
 
-- AWS monthly spend: minimum `0.0522 s`, mean `0.0591 s`, maximum `0.0639 s`.
-- Azure monthly spend: minimum `0.1330 s`, mean `0.1435 s`, maximum `0.1592 s`.
+- AWS monthly spend: minimum `0.1041 s`, mean `0.1067 s`, maximum `0.1086 s`.
+- Azure monthly spend: minimum `0.1200 s`, mean `0.1335 s`, maximum `0.1431 s`.
 
 These are direct execution measurements, not projected improvements. `db/explain_demo.py`
 also runs `EXPLAIN ANALYZE` against the AWS monthly aggregation.
@@ -169,6 +176,7 @@ also runs `EXPLAIN ANALYZE` against the AWS monthly aggregation.
 - AWS usage timestamps and Azure billing dates: passed.
 - DuckDB view counts: passed.
 - DuckDB cost totals: passed.
+- Focused ingestion unit tests: 2 passed.
 
 ## 10. Remaining issues
 

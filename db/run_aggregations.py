@@ -7,7 +7,7 @@ import duckdb
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_FILE = PROJECT_ROOT / "db" / "finopsflow.duckdb"
-SQL_FILE = PROJECT_ROOT / "db" / "baseline_queries.sql"
+SQL_FILE = PROJECT_ROOT / "sql" / "baseline_queries.sql"
 
 with SQL_FILE.open(encoding="utf-8") as sql_file:
     queries = [query.strip() for query in sql_file.read().split(";") if query.strip()]
