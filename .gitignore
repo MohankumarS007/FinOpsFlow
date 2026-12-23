@@ -9,9 +9,10 @@ __pycache__/
 
 # Generated AWS datasets
 data/raw/aws/
-data/processed/aws/
+# data/processed/aws/
 
 # Other generated Parquet files
 *.parquet
+!data/processed/aws/*.parquet
 backup_before_pull/
 output/
