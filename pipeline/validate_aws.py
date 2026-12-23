@@ -9,10 +9,8 @@ from ingest import AWS_SCHEMA
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# CHANGED: validate the FULL AWS dataset (about 993,600 rows), not the 900-row test sample.
 PARQUET_FILE = DATA_DIR / "aws.parquet"
-# Optional: the CSV is only compared if it has the same number of rows as the Parquet file.
-CSV_FILE = DATA_DIR / "test_aws.csv"
+CSV_FILE = DATA_DIR / "aws.csv"
 
 
 def check(condition, message):

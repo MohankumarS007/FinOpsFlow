@@ -213,12 +213,10 @@ if __name__ == "__main__":
         )
 
     if args.provider in ["aws", "both"]:
-
         print("\n--- AWS INGESTION ---")
-
         csv_to_parquet(
-            DATA_DIR / "test_aws.csv",
-            DATA_DIR / "ingested_aws.parquet",
+            DATA_DIR / "aws.csv",
+            DATA_DIR / "aws.parquet",
             schema=AWS_SCHEMA
         )
 

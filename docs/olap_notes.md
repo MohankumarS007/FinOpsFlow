@@ -1,19 +1,36 @@
-# OLAP Setup Notes (Member 3)
+# FinOpsFlow OLAP Notes
 
-## 1. What is OLAP?
-- What does OLAP stand for?
-- Why is a columnar database fast for "sum of cost by month"?
+DuckDB is a local columnar analytical database and does not require a database server.
+It reads provider Parquet files directly through SQL views.
 
-## 2. Why DuckDB?
-- Does it need a server? Can it read Parquet directly?
-- Why might we choose it over ClickHouse for this project?
+## Views
 
-## 3. Installation
-- The exact commands you ran, in order.
+- `aws_billing` reads `data/aws.parquet`.
+- `azure_billing` reads `data/azure.parquet`.
 
-## 4. First test
-- What table did you create? Which queries did you run?
-- What results did you get?
+Create or refresh the views:
 
-## 5. Questions for the team
-- What do I still need from M1 and M2? (folder paths, column names, file format)
+```powershell
+python db/setup_views.py
+```
+
+## Baseline queries
+
+Run:
+
+```powershell
+python db/run_aggregations.py
+```
+
+The SQL in `db/baseline_queries.sql` covers provider totals, daily spend, account or
+subscription spend, service spend, region or location spend, and business-unit spend.
+
+## Verification
+
+After view setup, run:
+
+```powershell
+python pipeline/validate_week1.py
+```
+
+This verifies view counts against Parquet rows and cost totals against source Parquet totals.

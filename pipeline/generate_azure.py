@@ -135,7 +135,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--rows", type=int, default=10800
+        "--rows", type=int, default=1_000_000
     )
 
     parser.add_argument(
