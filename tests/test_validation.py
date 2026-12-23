@@ -7,7 +7,6 @@ from scripts.validate_data import validate_dataframe, validate_dataset
 # Test 1: Empty DataFrame
 def test_empty_dataframe():
     df = pd.DataFrame()
-
     result = validate_dataframe(df)
 
     assert result["total_rows"] == 0
@@ -149,7 +148,9 @@ def test_all_required_columns_missing():
 
     assert result["missing_columns"] == ["account_id", "cost"]
     assert result["is_schema_valid"] is False
-    # Test 13: Detect non-numeric billing costs
+
+
+# Test 13: Detect non-numeric billing costs
 def test_invalid_cost_detection():
     df = pd.DataFrame({
         "account_id": ["A101", "A102", "A103"],
@@ -171,6 +172,9 @@ def test_valid_cost_values():
     result = validate_dataframe(df)
 
     assert result["invalid_cost_rows"] == 0
+
+
+# Test 15: Negative cost in mixed column
 def test_negative_cost_in_mixed_column():
     df = pd.DataFrame({
         "account_id": ["A101", "A102", "A103"],
@@ -181,3 +185,15 @@ def test_negative_cost_in_mixed_column():
 
     assert result["negative_cost_rows"] == 1
     assert result["invalid_cost_rows"] == 1
+
+
+# Test 16: Zero cost detection
+def test_zero_cost_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102", "A103", "A104"],
+        "cost": [100, 0, 200, 0]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["zero_cost_rows"] == 2

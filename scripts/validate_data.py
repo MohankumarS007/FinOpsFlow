@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-# Identify the project folder
+# Project directory and processed data folder
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_DIR / "data" / "processed"
 
@@ -11,185 +11,189 @@ REQUIRED_COLUMNS = ["account_id", "cost"]
 
 
 def validate_dataframe(df):
-    """Validate billing data and calculate data quality metrics."""
+    """Validate billing data and return data quality metrics."""
 
     total_rows = len(df)
     total_columns = len(df.columns)
-    total_cells = total_rows * total_columns
+
+    # Check whether dataset is empty
+    is_empty = df.empty
 
     # Check required columns
-    missing_columns = [
-        column for column in REQUIRED_COLUMNS
-        if column not in df.columns
+    missing_required_columns = [
+        col for col in REQUIRED_COLUMNS if col not in df.columns
     ]
 
-    is_schema_valid = len(missing_columns) == 0
+    schema_valid = len(missing_required_columns) == 0
 
-    # Validate numeric billing costs
-    invalid_cost_rows = 0
-
-    if "cost" in df.columns:
-        numeric_cost = pd.to_numeric(df["cost"], errors="coerce")
-
-        invalid_cost_rows = int(
-            (df["cost"].notna() & numeric_cost.isna()).sum()
-        )
-
-    # Check missing values
+    # Missing value analysis
     missing_values = df.isnull().sum().to_dict()
-    total_missing = int(df.isnull().sum().sum())
+    total_missing_values = int(df.isnull().sum().sum())
 
-    # Check duplicate rows
+    total_cells = total_rows * total_columns
+
+    if total_cells > 0:
+        missing_percentage = (
+            total_missing_values / total_cells
+        ) * 100
+    else:
+        missing_percentage = 0.0
+
+    # Duplicate row analysis
     duplicate_rows = int(df.duplicated().sum())
 
-        # Identify cost columns, including mixed-type columns
+    if total_rows > 0:
+        duplicate_percentage = (
+            duplicate_rows / total_rows
+        ) * 100
+    else:
+        duplicate_percentage = 0.0
+
+    # Identify columns containing cost information
     cost_columns = [
         col for col in df.columns
         if "cost" in str(col).lower()
     ]
 
-       # Detect negative cost records, including mixed-type columns
+    # Detect negative cost records
     if cost_columns and total_rows > 0:
         numeric_costs = df[cost_columns].apply(
             pd.to_numeric, errors="coerce"
         )
+
         negative_cost_rows = int(
             (numeric_costs < 0).any(axis=1).sum()
         )
     else:
         negative_cost_rows = 0
 
-    # Calculate data quality percentages
-    missing_percentage = (
-        (total_missing / total_cells) * 100
-        if total_cells > 0 else 0
-    )
+    # Detect invalid cost values
+    invalid_cost_rows = 0
 
-    duplicate_percentage = (
-        (duplicate_rows / total_rows) * 100
-        if total_rows > 0 else 0
-    )
+    if "cost" in df.columns:
+        numeric_cost = pd.to_numeric(
+            df["cost"], errors="coerce"
+        )
 
-    # Project-defined data quality score
+        invalid_cost_rows = int(
+            (df["cost"].notna() & numeric_cost.isna()).sum()
+        )
+
+    # Detect zero-cost billing records
+    zero_cost_rows = 0
+
+    if "cost" in df.columns and total_rows > 0:
+        numeric_cost = pd.to_numeric(
+            df["cost"], errors="coerce"
+        )
+
+        zero_cost_rows = int(
+            (numeric_cost == 0).sum()
+        )
+
+    # Calculate data quality score
     quality_score = round(
-        100 - ((missing_percentage + duplicate_percentage) / 2),
+        100 - (
+            (missing_percentage + duplicate_percentage) / 2
+        ),
         2
     )
 
+    # Column data types
+    column_types = {
+        col: str(dtype)
+        for col, dtype in df.dtypes.items()
+    }
+
     return {
+        "rows": total_rows,
         "total_rows": total_rows,
-        "total_columns": total_columns,
-        "is_empty": df.empty,
-
-        # Schema validation results
-        "required_columns": REQUIRED_COLUMNS,
-        "missing_columns": missing_columns,
-        "is_schema_valid": is_schema_valid,
-
-        # Missing value results
+        "columns": total_columns,
+        "empty": is_empty,
+        "schema_valid": schema_valid,
+        "missing_required_columns": missing_required_columns,
+        "missing_columns": missing_required_columns,
         "missing_values": missing_values,
-        "total_missing": total_missing,
+        "total_missing_values": total_missing_values,
         "missing_percentage": round(missing_percentage, 2),
-
-        # Duplicate results
         "duplicate_rows": duplicate_rows,
         "duplicate_percentage": round(duplicate_percentage, 2),
-
-        # Cost validation
         "negative_cost_rows": negative_cost_rows,
         "invalid_cost_rows": invalid_cost_rows,
-
-        # Quality score
+        "zero_cost_rows": zero_cost_rows,
         "quality_score": quality_score,
-
-        # Column information
-        "column_types": df.dtypes.astype(str).to_dict()
+        "column_types": column_types,
+        "is_empty": is_empty,
+"total_columns": total_columns,
+"is_schema_valid": schema_valid,
     }
 
 
 def validate_dataset(file_path):
+    """Load and validate a Parquet billing dataset."""
+
+    file_path = Path(file_path)
+
     print("\n" + "=" * 50)
-    print(f"VALIDATING: {file_path.name}")
+    print(f"Validating: {file_path.name}")
     print("=" * 50)
 
     if not file_path.exists():
-        print("STATUS: Dataset not available yet.")
+        print("Dataset not available yet.")
         return {"status": "missing"}
 
     try:
         df = pd.read_parquet(file_path)
-        results = validate_dataframe(df)
+        result = validate_dataframe(df)
 
-        print("\nTotal Rows:", results["total_rows"])
-        print("Total Columns:", results["total_columns"])
+        print("Total rows:", result["total_rows"])
+        print("Total columns:", result["columns"])
 
-        if results["is_empty"]:
-            print("WARNING: Dataset is empty.")
+        print("\nMissing values:")
+        print(result["missing_values"])
 
-        # Display schema validation
-        print("\nSCHEMA VALIDATION")
-        print("-" * 30)
-        print("Required Columns:", results["required_columns"])
-        print("Missing Columns:", results["missing_columns"])
-        print("Schema Valid:", results["is_schema_valid"])
+        print("\nDuplicate rows:")
+        print(result["duplicate_rows"])
 
-        if not results["is_schema_valid"]:
-            print("WARNING: Required columns are missing.")
+        print("\nSchema valid:")
+        print(result["schema_valid"])
 
-        # Display missing values
-        print("\nMissing Values:", results["missing_values"])
-        print("Total Missing Values:", results["total_missing"])
-        print("Missing Percentage:", results["missing_percentage"], "%")
+        print("\nNegative cost rows:")
+        print(result["negative_cost_rows"])
 
-        # Display duplicates
-        print("\nDuplicate Rows:", results["duplicate_rows"])
-        print("Duplicate Percentage:", results["duplicate_percentage"], "%")
+        print("\nInvalid cost rows:")
+        print(result["invalid_cost_rows"])
 
-        # Display cost validation
-        print("\nNegative Cost Rows:", results["negative_cost_rows"])
-        print("Invalid Cost Rows:", results["invalid_cost_rows"])
+        print("\nZero cost rows:")
+        print(result["zero_cost_rows"])
 
-        if results["invalid_cost_rows"] > 0:
-            print("WARNING: Non-numeric billing costs detected.")
+        print("\nData Quality Score:")
+        print(result["quality_score"], "%")
 
-        # Display quality report
-        print("\nDATA QUALITY REPORT")
-        print("-" * 30)
-        print("Quality Score:", results["quality_score"], "/ 100")
-
-        if results["quality_score"] >= 90:
-            print("Quality Status: EXCELLENT")
-        elif results["quality_score"] >= 70:
-            print("Quality Status: GOOD")
-        else:
-            print("Quality Status: NEEDS IMPROVEMENT")
-
-        if results["negative_cost_rows"] > 0:
-            print("\nWARNING: Negative costs detected.")
-            print("Review possible cloud credits or refunds.")
-
-        print("\nColumn Data Types:", results["column_types"])
-        print("\nValidation completed.")
-
-        return {"status": "success", **results}
+        result["status"] = "success"
+        return result
 
     except Exception as error:
-        print("VALIDATION ERROR:", error)
-        return {"status": "error", "message": str(error)}
+        print("Validation error:", error)
+        return {
+            "status": "error",
+            "error": str(error)
+        }
+
+
+def main():
+    """Validate AWS and Azure billing datasets."""
+
+    datasets = [
+        "aws_billing.parquet",
+        "azure_billing.parquet"
+    ]
+
+    for dataset in datasets:
+        file_path = DATA_DIR / dataset
+        validate_dataset(file_path)
 
 
 if __name__ == "__main__":
-    print("FINOPSFLOW DATA VALIDATION SYSTEM")
-
-    aws_file = DATA_DIR / "aws_billing.parquet"
-    azure_file = DATA_DIR / "azure_billing.parquet"
-
-    aws_result = validate_dataset(aws_file)
-    azure_result = validate_dataset(azure_file)
-
-    print("\n" + "=" * 50)
-    print("FINAL VALIDATION SUMMARY")
-    print("=" * 50)
-
-    print("AWS Dataset:", aws_result["status"].upper())
-    print("Azure Dataset:", azure_result["status"].upper())
+    main()
+    
