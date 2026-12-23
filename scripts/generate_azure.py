@@ -8,7 +8,8 @@ DAYS = 180
 RESOURCES = 60
 START_DATE = "2026-01-01"
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_ROOT / "data" / "raw" / "azure"
 
 # Service, category, unit, price, typical daily cost
 SERVICES = [
@@ -118,7 +119,7 @@ def generate_azure(rows, seed=42):
         "business_unit": business_units[(resource // 6) % 3]
     })
 
-    DATA_DIR.mkdir(exist_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     df.to_csv(DATA_DIR / "azure.csv", index=False)
 
@@ -135,7 +136,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--rows", type=int, default=10800
+        "--rows", type=int, default=1_000_000
     )
 
     parser.add_argument(

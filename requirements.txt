@@ -2,9 +2,3 @@ duckdb
 pandas
 pyarrow
 numpy
-faker
-scikit-learn
-dbt-core
-dbt-duckdb
-requests
-plotly

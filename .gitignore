@@ -7,12 +7,11 @@ __pycache__/
 # Database files
 *.duckdb
 
-# Generated datasets
-*.parquet
-data/*
+# Generated AWS datasets
+data/raw/aws/
+data/processed/aws/
 
-# Approved Azure datasets
-!data/azure.csv
-!data/azure.parquet
+# Other generated Parquet files
+*.parquet
 backup_before_pull/
 output/

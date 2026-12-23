@@ -1,5 +1,0 @@
-services:
-  clickhouse:
-    image: clickhouse/clickhouse-server
-    ports: ["8123:8123"]
-    environment: {CLICKHOUSE_PASSWORD: finops}

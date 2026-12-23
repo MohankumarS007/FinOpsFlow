@@ -7,6 +7,7 @@ Data is written in chunks to reduce memory usage.
 import argparse
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -27,14 +28,17 @@ SERVICES = {
 
 SPIKES = [(6, 100), (13, 130), (20, 170)]
 LIFT_FROM_DAY = 150
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+AWS_PARQUET = PROJECT_ROOT / "data" / "processed" / "aws" / "aws.parquet"
+AWS_CSV = PROJECT_ROOT / "data" / "raw" / "aws" / "aws.csv"
 
 
 def main(
     rows,
     days=180,
     seed=42,
-    out="data/aws.parquet",
-    csv_out=None
+    out=AWS_PARQUET,
+    csv_out=AWS_CSV,
 ):
     t0 = time.time()
     rng = np.random.default_rng(seed)
@@ -238,8 +242,8 @@ if __name__ == "__main__":
     p.add_argument("--rows", type=int, default=1_000_000)
     p.add_argument("--days", type=int, default=180)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--out", default="data/aws.parquet")
-    p.add_argument("--csv-out", default=None)
+    p.add_argument("--out", default=str(AWS_PARQUET))
+    p.add_argument("--csv-out", default=str(AWS_CSV))
 
     a = p.parse_args()
 
