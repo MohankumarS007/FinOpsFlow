@@ -1,0 +1,22 @@
+name: finopsflow
+version: "1.0.0"
+config-version: 2
+
+profile: finopsflow
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  finopsflow:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+vars:
+  aws_focus_file: "data/processed/focus/aws_focus.parquet"
+  azure_focus_file: "data/processed/focus/azure_focus.parquet"
