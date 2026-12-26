@@ -84,6 +84,29 @@ Run the focused ingestion tests with:
 python -m unittest discover -s tests
 ```
 
+## Week 2 FOCUS workflow
+
+```powershell
+python scripts/aws_focus_transform.py
+python scripts/azure_focus_transform.py
+python scripts/build_unified_focus.py
+python db/setup_focus_views.py
+python scripts/validate_focus.py
+python db/run_focus_aggregations.py
+python db/benchmark_focus.py
+.\.venv\Scripts\dbt.exe run --project-dir dbt_project --profiles-dir dbt_project
+.\.venv\Scripts\dbt.exe test --project-dir dbt_project --profiles-dir dbt_project
+```
+
+Week 2 documentation:
+
+- [FOCUS schema](docs/FOCUS_SCHEMA.md)
+- [AWS mapping](docs/AWS_MAPPING.md)
+- [Azure mapping](docs/AZURE_MAPPING.md)
+- [Database integration](docs/DATABASE_INTEGRATION.md)
+- [dbt models](docs/DBT_MODELS.md)
+- [Week 2 completion report](docs/WEEK2_COMPLETION_REPORT.md)
+
 ## Documentation
 
 - [AWS schema](docs/AWS_SCHEMA.md)

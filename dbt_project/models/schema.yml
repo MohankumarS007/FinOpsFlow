@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_aws_billing
+    columns:
+      - name: BillingAccountId
+        tests: [not_null]
+      - name: CloudProvider
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['AWS']
+  - name: stg_azure_billing
+    columns:
+      - name: BillingAccountId
+        tests: [not_null]
+      - name: CloudProvider
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Azure']
+  - name: int_unified_billing
+    columns:
+      - name: EffectiveCost
+        tests: [not_null]
+      - name: BillingCurrency
+        tests: [not_null]
+      - name: CloudProvider
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['AWS', 'Azure']
+  - name: fct_daily_cloud_cost
+    columns:
+      - name: effective_cost
+        tests: [not_null]
+  - name: fct_account_cloud_cost
+    columns:
+      - name: effective_cost
+        tests: [not_null]
+  - name: fct_service_category_cost
+    columns:
+      - name: effective_cost
+        tests: [not_null]

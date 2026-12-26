@@ -16,3 +16,9 @@ data/raw/aws/
 !data/processed/aws/*.parquet
 backup_before_pull/
 output/
+
+# Generated dbt artifacts and local metadata
+dbt_project/target/
+dbt_project/logs/
+dbt_project/.user.yml
+dbt_project/dbt_packages/
