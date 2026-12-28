@@ -12,7 +12,7 @@ DEFAULT_INPUT = (
 )
 
 DEFAULT_OUTPUT = (
-    PROJECT_ROOT / "data/processed/focus/azure_focus_duckdb.parquet"
+    PROJECT_ROOT / "data/processed/focus/azure_focus.parquet"
 )
 
 
@@ -180,7 +180,7 @@ def transform(input_path, output_path):
 
         print("\nService category distribution:")
 
-        con.sql("""
+        category_rows = con.sql("""
             SELECT
                 ServiceCategory,
                 COUNT(*) AS TotalRows,
@@ -188,7 +188,9 @@ def transform(input_path, output_path):
             FROM azure_focus
             GROUP BY ServiceCategory
             ORDER BY ServiceCategory
-        """).show()
+        """).fetchall()
+        for row in category_rows:
+            print(row)
 
         print(f"\nOutput: {output_path}")
         print("FINAL RESULT: PASS")
