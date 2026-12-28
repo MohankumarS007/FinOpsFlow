@@ -122,7 +122,8 @@ def audit(aws_path, azure_path):
             LIMIT 1
         """)
 
-        ec2.show()
+        ec2_rows = ec2.fetchall()
+        print(ec2_rows)
 
         print("\n3. SAMPLE AZURE VIRTUAL MACHINE RECORD\n")
 
@@ -133,10 +134,11 @@ def audit(aws_path, azure_path):
             LIMIT 1
         """)
 
-        vm.show()
+        vm_rows = vm.fetchall()
+        print(vm_rows)
 
-        checks["AWS EC2 sample exists"] = bool(ec2.fetchall())
-        checks["Azure VM sample exists"] = bool(vm.fetchall())
+        checks["AWS EC2 sample exists"] = bool(ec2_rows)
+        checks["Azure VM sample exists"] = bool(vm_rows)
 
         print("\n4. ROW COUNTS AND COST TOTALS\n")
 
@@ -156,18 +158,24 @@ def audit(aws_path, azure_path):
                 SUM(BilledCost),
                 SUM(EffectiveCost)
             FROM azure_focus
+            ORDER BY Provider
         """)
 
-        summary.show()
+        summary_rows = summary.fetchall()
+        for row in summary_rows:
+            print(row)
 
-        totals = summary.fetchall()
+        totals = {
+            provider: total_rows
+            for provider, total_rows, _, _ in summary_rows
+        }
 
-        checks["AWS dataset is non-empty"] = totals[0][1] > 0
-        checks["Azure dataset is non-empty"] = totals[1][1] > 0
+        checks["AWS dataset is non-empty"] = totals.get("AWS", 0) > 0
+        checks["Azure dataset is non-empty"] = totals.get("Azure", 0) > 0
 
         print("\n5. SERVICE CATEGORY DISTRIBUTION\n")
 
-        con.sql("""
+        for row in con.sql("""
             SELECT
                 CloudProvider,
                 ServiceCategory,
@@ -180,7 +188,8 @@ def audit(aws_path, azure_path):
             ) AS combined
             GROUP BY CloudProvider, ServiceCategory
             ORDER BY CloudProvider, ServiceCategory
-        """).show()
+        """).fetchall():
+            print(row)
 
         print("\n6. DATA QUALITY VALIDATION\n")
 
@@ -278,7 +287,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--azure",
         type=Path,
-        default=FOCUS_DIR / "azure_focus_duckdb.parquet"
+        default=FOCUS_DIR / "azure_focus.parquet"
     )
 
     args = parser.parse_args()

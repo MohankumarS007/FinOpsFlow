@@ -68,7 +68,7 @@ python scripts/azure_focus_duckdb.py
 Custom input and output paths:
 
 ```bash
-python scripts/azure_focus_duckdb.py --input data/processed/azure/azure.parquet --output data/processed/focus/azure_focus_duckdb.parquet
+python scripts/azure_focus_duckdb.py --input data/processed/azure/azure.parquet --output data/processed/focus/azure_focus.parquet
 ```
 
 ### Azure Validation Results
@@ -91,7 +91,7 @@ including column names, data types, sample records,
 row counts, cost totals and data quality.
 
 ```bash
-python scripts/audit_focus.py --aws data/processed/focus/aws_focus.parquet --azure data/processed/focus/azure_focus_duckdb.parquet
+python scripts/audit_focus.py --aws data/processed/focus/aws_focus.parquet --azure data/processed/focus/azure_focus.parquet
 ```
 
 For local testing, a separate AWS audit dataset was generated
