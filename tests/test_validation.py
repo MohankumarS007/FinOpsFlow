@@ -197,6 +197,8 @@ def test_zero_cost_detection():
     result = validate_dataframe(df)
 
     assert result["zero_cost_rows"] == 2
+
+
 # Test 17: Missing billing cost
 def test_missing_cost_detection():
     df = pd.DataFrame({
@@ -207,4 +209,4 @@ def test_missing_cost_detection():
     result = validate_dataframe(df)
 
     assert result["missing_values"]["cost"] == 1
-
+    assert result["missing_cost_rows"] == 1

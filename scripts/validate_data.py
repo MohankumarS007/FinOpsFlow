@@ -79,6 +79,12 @@ def validate_dataframe(df):
             (df["cost"].notna() & numeric_cost.isna()).sum()
         )
 
+    # Detect missing billing cost records
+    missing_cost_rows = 0
+
+    if "cost" in df.columns:
+        missing_cost_rows = int(df["cost"].isna().sum())
+
     # Detect zero-cost billing records
     zero_cost_rows = 0
 
@@ -109,8 +115,11 @@ def validate_dataframe(df):
         "rows": total_rows,
         "total_rows": total_rows,
         "columns": total_columns,
+        "total_columns": total_columns,
         "empty": is_empty,
+        "is_empty": is_empty,
         "schema_valid": schema_valid,
+        "is_schema_valid": schema_valid,
         "missing_required_columns": missing_required_columns,
         "missing_columns": missing_required_columns,
         "missing_values": missing_values,
@@ -120,12 +129,10 @@ def validate_dataframe(df):
         "duplicate_percentage": round(duplicate_percentage, 2),
         "negative_cost_rows": negative_cost_rows,
         "invalid_cost_rows": invalid_cost_rows,
+        "missing_cost_rows": missing_cost_rows,
         "zero_cost_rows": zero_cost_rows,
         "quality_score": quality_score,
-        "column_types": column_types,
-        "is_empty": is_empty,
-"total_columns": total_columns,
-"is_schema_valid": schema_valid,
+        "column_types": column_types
     }
 
 
@@ -164,6 +171,9 @@ def validate_dataset(file_path):
         print("\nInvalid cost rows:")
         print(result["invalid_cost_rows"])
 
+        print("\nMissing cost rows:")
+        print(result["missing_cost_rows"])
+
         print("\nZero cost rows:")
         print(result["zero_cost_rows"])
 
@@ -196,4 +206,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
