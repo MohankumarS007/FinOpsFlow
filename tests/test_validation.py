@@ -210,3 +210,26 @@ def test_missing_cost_detection():
 
     assert result["missing_values"]["cost"] == 1
     assert result["missing_cost_rows"] == 1
+
+# Test 18: Missing account ID
+def test_missing_account_id_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", None, "A103"],
+        "cost": [100, 200, 300]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_account_id_rows"] == 1
+
+
+# Test 19: Blank account ID
+def test_blank_account_id_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", "   ", "A103"],
+        "cost": [100, 200, 300]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["missing_account_id_rows"] == 1
