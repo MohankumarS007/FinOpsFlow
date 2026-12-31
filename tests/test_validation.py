@@ -233,3 +233,13 @@ def test_blank_account_id_detection():
     result = validate_dataframe(df)
 
     assert result["missing_account_id_rows"] == 1
+    # Test 20: Duplicate account ID detection
+def test_duplicate_account_id_detection():
+    df = pd.DataFrame({
+        "account_id": ["A101", "A102", "A101", "A103"],
+        "cost": [100, 200, 300, 400]
+    })
+
+    result = validate_dataframe(df)
+
+    assert result["duplicate_account_id_rows"] == 1

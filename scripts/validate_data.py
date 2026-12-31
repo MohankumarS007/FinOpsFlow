@@ -62,6 +62,25 @@ def validate_dataframe(df):
             ).sum()
         )
 
+    # Detect duplicate account IDs
+    duplicate_account_id_rows = 0
+
+    if "account_id" in df.columns:
+        valid_account_ids = (
+            df["account_id"]
+            .dropna()
+            .astype(str)
+            .str.strip()
+        )
+
+        valid_account_ids = valid_account_ids[
+            valid_account_ids != ""
+        ]
+
+        duplicate_account_id_rows = int(
+            valid_account_ids.duplicated().sum()
+        )
+
     # Convert cost values to numeric
     numeric_cost = pd.to_numeric(
         df["cost"], errors="coerce"
@@ -124,6 +143,7 @@ def validate_dataframe(df):
 
         "missing_cost_rows": missing_cost_rows,
         "missing_account_id_rows": missing_account_id_rows,
+        "duplicate_account_id_rows": duplicate_account_id_rows,
 
         "negative_cost_rows": negative_cost_rows,
         "invalid_cost_rows": invalid_cost_rows,
@@ -176,6 +196,9 @@ def validate_dataset(file_path, dataset_name="Dataset"):
 
         print("\nMissing account ID rows:")
         print(result["missing_account_id_rows"])
+
+        print("\nDuplicate account ID rows:")
+        print(result["duplicate_account_id_rows"])
 
         print("\nNegative cost rows:")
         print(result["negative_cost_rows"])
