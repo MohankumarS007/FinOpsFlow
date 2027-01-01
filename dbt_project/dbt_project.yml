@@ -20,3 +20,4 @@ models:
 vars:
   aws_focus_file: "data/processed/focus/aws_focus.parquet"
   azure_focus_file: "data/processed/focus/azure_focus.parquet"
+  telemetry_file: "data/raw/telemetry/daily_active_users.csv"
